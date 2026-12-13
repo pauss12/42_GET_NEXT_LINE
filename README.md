@@ -1,56 +1,58 @@
-# GET-NEXT-LINE
-
-<p>Este proyecto trata sobre la creación de una función que permite leer una línea de un archivo descriptor de una sola vez. La función recibe un descriptor de archivo y devolvera la siguiente línea del archivo como una cadena de caracteres terminada en null. </p>
-
 # get_next_line - 42 Madrid
 
 ## Descripción
 
-Este proyecto tiene como objetivo implementar una función en C llamada `get_next_line` (GNL) que lee una línea de un descriptor de archivo, incluyendo el carácter de nueva línea (`\n`).
+El objetivo de este proyecto es implementar en C la función `get_next_line`, que devuelve la siguiente línea leída de un descriptor de archivo cada vez que se la llama.
 
-### ¿Qué es get_next_line?
+```c
+char *get_next_line(int fd);
+```
 
-`get_next_line` es una función personalizada que permite leer líneas de un archivo, manejando diferentes tamaños de búfer y archivos de gran tamaño. El objetivo es comprender la manipulación de archivos, la asignación de memoria dinámica y el manejo de errores.
+La línea se devuelve como una cadena terminada en `\0` e incluye el `\n`, salvo que sea la última del archivo y no lo tenga. Cuando no queda nada por leer, o si hay un error, devuelve `NULL`. Quien llama a la función debe liberar la línea con `free`.
 
 ## Funcionalidades
 
-* Lectura de líneas desde un descriptor de archivo.
-* Manejo de archivos de gran tamaño.
-* Manejo de múltiples descriptores de archivo simultáneamente.
-* Manejo de errores (lectura de archivo fallida, asignación de memoria fallida, etc.).
+* Lectura línea a línea desde un descriptor de archivo o desde la entrada estándar.
+* Tamaño de lectura configurable con `BUFFER_SIZE` (42 por defecto).
+* Manejo de errores de lectura y de asignación de memoria.
+* Solo en el bonus: varios descriptores a la vez (del 0 al 1023) con una única variable estática.
 
 ## Cómo usar
 
-1.  **Clonar el repositorio:**
+### 1. Clonar el repositorio
 
-    ```bash
-    git clone git@github.com:pauss12/42_GET_NEXT_LINE.git gnl
-    cd gnl
-    ```
+```bash
+git clone git@github.com:pauss12/42_GET_NEXT_LINE.git gnl
+cd gnl
+```
 
-2.  **Compilar**
+### 2. Compilar y ejecutar
 
-	2.1. ***Compilar sin bonus***
+Cada carpeta incluye un `main` de prueba que abre archivos con nombres fijos, así que hay que crearlos antes de ejecutarlo.
 
-	```bash
-	cd Sin bonus
-	gcc get_next_line_utils.c get_next_line.c main.c
-	```
+#### Sin bonus
 
-	2.2. ***Compilar con bonus***
+`main.c` lee `text.txt`.
 
-	```bash
-	cd Bonus
- 	gcc get_next_line_utils_bonus.c get_next_line_bonus.c main.c
-   	 ```
+```bash
+cd "Sin bonus"
+printf 'primera\nsegunda\n' > text.txt
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
+./a.out
+```
 
-3. **Ejecución**
+#### Con bonus
 
-	```bash
-	./a.out <archivo>
-	```
+`main2.c` lee a la vez `hola`, `que` y `tal`. Desde la raíz del repositorio:
 
-	Reemplaza `<archivo>` con la ruta del archivo que quieras leer
+```bash
+cd Bonus
+printf 'uno\ndos\n' > hola
+printf 'tres\n' > que
+printf 'cuatro\n' > tal
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line_bonus.c get_next_line_utils_bonus.c main2.c
+./a.out
+```
 
 ## Ejemplo de uso
 
@@ -60,21 +62,25 @@ Este proyecto tiene como objetivo implementar una función en C llamada `get_nex
 #include <stdio.h>
 #include <stdlib.h>
 
-int main() 
+int	main(void)
 {
-	char *line;
-	int fd;
-	
+	char	*line;
+	int		fd;
+
 	fd = open("archivo.txt", O_RDONLY);
-    if (fd == -1) {
-        perror("Error al abrir el archivo");
-        return 1;
-    }
-    while ((line = get_next_line(fd)) != NULL) 
+	if (fd == -1)
 	{
-        printf("%s", line);
-        free(line);
-    }
-    close(fd);
-    return 0;
+		perror("Error al abrir el archivo");
+		return (1);
+	}
+	line = get_next_line(fd);
+	while (line != NULL)
+	{
+		printf("%s", line);
+		free(line);
+		line = get_next_line(fd);
+	}
+	close(fd);
+	return (0);
 }
+```

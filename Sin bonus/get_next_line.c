@@ -29,21 +29,20 @@ static char	*ft_read_file(int fd, char *str)
 	if (str == NULL)
 		str = ft_calloc(1, sizeof(char));
 	buffer = ft_calloc((BUFFER_SIZE + 1), sizeof(char));
-	if (buffer == NULL)
-		return (NULL);
 	read_bytes = 1;
-	while (read_bytes > 0)
+	while (str && buffer && !ft_strchr(str, '\n') && read_bytes > 0)
 	{
 		read_bytes = read(fd, buffer, BUFFER_SIZE);
-		if (read_bytes < 0)
+		if (read_bytes >= 0)
 		{
-			free(buffer);
-			return (NULL);
+			buffer[read_bytes] = 0;
+			str = ft_free_join(str, buffer);
 		}
-		buffer[read_bytes] = 0;
-		str = ft_free_join(str, buffer);
-		if (ft_strchr(str, '\n'))
-			break ;
+	}
+	if (!buffer || read_bytes < 0)
+	{
+		free(str);
+		str = NULL;
 	}
 	free(buffer);
 	return (str);
@@ -92,7 +91,10 @@ static char	*pass_line(char *buffer)
 	}
 	line = ft_calloc((ft_strlen(buffer) - cont + 1), sizeof(char));
 	if (!line)
+	{
+		free(buffer);
 		return (NULL);
+	}
 	cont++;
 	j = 0;
 	while (buffer[cont])
@@ -117,6 +119,12 @@ char	*get_next_line(int fd)
 	if (buffer == NULL)
 		return (NULL);
 	line = first_line(buffer);
+	if (line == NULL)
+	{
+		free(buffer);
+		buffer = NULL;
+		return (NULL);
+	}
 	buffer = pass_line(buffer);
 	return (line);
 }
