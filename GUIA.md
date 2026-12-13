@@ -140,9 +140,3 @@ Comprueba varios `BUFFER_SIZE`, casos límite, fugas y Norminette. Tiene que ter
 
 **¿Queda memoria sin liberar?** Si se deja de llamar antes del final del archivo, lo guardado en la variable `static` sigue reservado.
 
-## 10. Antes de entregar
-
-- [ ] Comprobar en el subject dónde van los archivos. Normalmente en la raíz, no en `Sin bonus/` y `Bonus/`.
-- [ ] Comprobar si el README necesita secciones concretas.
-- [ ] Decidir si se quitan `tester/`, los `main` y esta guía.
-- [ ] Pasar `norminette` a los archivos de entrega.
